@@ -51,8 +51,10 @@ public class Transacao {
     {
         return id;
     }
+public void setId(Long id){
+        this.id = id;
+}
 
-    //-
     public String getDescricao() {
         return descricao;
     }
@@ -64,7 +66,7 @@ public class Transacao {
         this.descricao = descricao;
     }
 
-    //-
+
     public String getCategoria() {
         return categoria;
     }
@@ -77,7 +79,7 @@ public class Transacao {
     }
 
 
-    //-
+
     public TipoTransacao getTipo() {
         return tipo;
     }
@@ -86,7 +88,7 @@ public class Transacao {
       this.tipo = tipo;
     }
 
-    //-
+
     public BigDecimal getValor() {
         return valor;
     }
@@ -98,7 +100,7 @@ public class Transacao {
         this.valor = valor;
     }
 
-    //_
+
     public LocalDate getDataVencimento() {
         return dataVencimento;
     }
@@ -106,6 +108,8 @@ public class Transacao {
     public void setDataVencimento(LocalDate dataVencimento) {
         this.dataVencimento = dataVencimento;
     }
+
+
 
     public StatusTransacao getStatus() {
         return status;
