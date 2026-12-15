@@ -71,7 +71,7 @@ public void setId(Long id){
         return categoria;
     }
 
-    public void setCategoria(String Categoria) {
+    public void setCategoria(String categoria) {
         if (categoria == null || categoria.isBlank()) {
             throw new IllegalArgumentException("A categoria é obrigatória.");
         }
