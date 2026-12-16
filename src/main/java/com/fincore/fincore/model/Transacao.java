@@ -84,7 +84,7 @@ public void setId(Long id){
         return tipo;
     }
 
-    public void setTipo(TipoTransacao Tipo) {
+    public void setTipo(TipoTransacao tipo) {
       this.tipo = tipo;
     }
 
