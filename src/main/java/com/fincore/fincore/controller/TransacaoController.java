@@ -13,10 +13,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import com.fincore.fincore.model.StatusTransacao;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.fincore.fincore.model.TipoTransacao;
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.List;
 
 @RestController
@@ -86,5 +88,15 @@ public class TransacaoController {
     @GetMapping("/vencidas")
     public List<Transacao> buscarVencidas() {
         return transacaoService.buscarVencidas(LocalDate.now());
+    }
+
+    @PatchMapping("/{id}/liquidar")
+    public Transacao liquidar(
+            @PathVariable Long id,
+            @RequestBody Map<String, LocalDate> dados) {
+
+        LocalDate dataLiquidacao = dados.get("dataLiquidacao");
+
+        return transacaoService.liquidar(id, dataLiquidacao);
     }
 }

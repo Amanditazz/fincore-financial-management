@@ -6,6 +6,7 @@ import com.fincore.fincore.repository.TransacaoRepository;
 import org.springframework.stereotype.Service;
 import com.fincore.fincore.model.StatusTransacao;
 import com.fincore.fincore.model.TipoTransacao;
+import com.fincore.fincore.exception.TransacaoInvalidaException;
 import java.time.LocalDate;
 
 import java.util.List;
@@ -42,6 +43,34 @@ public class TransacaoService {
     public void deletar(Long id) {
         Transacao transacao = buscarPorId(id);
         transacaoRepository.delete(transacao);
+    }
+
+    public Transacao liquidar(Long id, LocalDate dataLiquidacao) {
+
+        Transacao transacao = buscarPorId(id);
+
+        if (transacao.getStatus() == StatusTransacao.LIQUIDADO) {
+            throw new TransacaoInvalidaException(
+                    "Esta transação já foi liquidada."
+            );
+        }
+
+        if (transacao.getStatus() == StatusTransacao.CANCELADO) {
+            throw new TransacaoInvalidaException(
+                    "Não é possível liquidar uma transação cancelada."
+            );
+        }
+
+        if (dataLiquidacao == null) {
+            throw new TransacaoInvalidaException(
+                    "A data de liquidação é obrigatória."
+            );
+        }
+
+        transacao.setStatus(StatusTransacao.LIQUIDADO);
+        transacao.setDataLiquidacao(dataLiquidacao);
+
+        return transacaoRepository.save(transacao);
     }
 
     public List<Transacao> buscarPorStatus(StatusTransacao status) {
