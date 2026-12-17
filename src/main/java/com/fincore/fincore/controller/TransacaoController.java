@@ -13,7 +13,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
-
+import com.fincore.fincore.model.StatusTransacao;
+import org.springframework.web.bind.annotation.RequestParam;
+import com.fincore.fincore.model.TipoTransacao;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -58,5 +61,30 @@ public class TransacaoController {
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         transacaoService.deletar(id);
          return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/status")
+    public List<Transacao> buscarPorStatus(
+            @RequestParam StatusTransacao status) {
+
+        return transacaoService.buscarPorStatus(status);
+    }
+    @GetMapping("/tipo")
+    public List<Transacao> buscarPorTipo(
+            @RequestParam TipoTransacao tipo) {
+
+        return transacaoService.buscarPorTipo(tipo);
+    }
+
+    @GetMapping("/filtro")
+    public List<Transacao> buscarPorTipoEStatus(
+            @RequestParam TipoTransacao tipo,
+            @RequestParam StatusTransacao status) {
+
+        return transacaoService.buscarPorTipoEStatus(tipo, status);
+    }
+    @GetMapping("/vencidas")
+    public List<Transacao> buscarVencidas() {
+        return transacaoService.buscarVencidas(LocalDate.now());
     }
 }

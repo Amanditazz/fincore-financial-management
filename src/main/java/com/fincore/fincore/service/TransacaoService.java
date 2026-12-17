@@ -4,6 +4,9 @@ import com.fincore.fincore.exception.TransacaoNaoEncontradaException;
 import com.fincore.fincore.model.Transacao;
 import com.fincore.fincore.repository.TransacaoRepository;
 import org.springframework.stereotype.Service;
+import com.fincore.fincore.model.StatusTransacao;
+import com.fincore.fincore.model.TipoTransacao;
+import java.time.LocalDate;
 
 import java.util.List;
 
@@ -39,5 +42,27 @@ public class TransacaoService {
     public void deletar(Long id) {
         Transacao transacao = buscarPorId(id);
         transacaoRepository.delete(transacao);
+    }
+
+    public List<Transacao> buscarPorStatus(StatusTransacao status) {
+        return transacaoRepository.findByStatus(status);
+    }
+
+    public List<Transacao> buscarPorTipo(TipoTransacao tipo) {
+        return transacaoRepository.findByTipo(tipo);
+    }
+
+    public List<Transacao> buscarPorTipoEStatus(
+            TipoTransacao tipo,
+            StatusTransacao status) {
+
+        return transacaoRepository.findByTipoAndStatus(tipo, status);
+    }
+
+    public List<Transacao> buscarVencidas(LocalDate dataReferencia) {
+        return transacaoRepository.findByStatusAndDataVencimentoBefore(
+                StatusTransacao.PENDENTE,
+                dataReferencia
+        );
     }
 }
