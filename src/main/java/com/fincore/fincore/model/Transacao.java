@@ -1,3 +1,4 @@
+
 package com.fincore.fincore.model;
 
 import jakarta.persistence.*;
@@ -9,6 +10,7 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "transacoes")
 public class Transacao {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -42,18 +44,42 @@ public class Transacao {
 
     private LocalDate dataLiquidacao;
 
-    protected Transacao() {
+    @ManyToOne
+    @JoinColumn(name = "recorrencia_id")
+    private Recorrencia recorrencia;
 
+    // Construtor exigido pelo JPA
+    protected Transacao() {
     }
 
-    public long getId()
+    // Construtor para criar transações
+    public Transacao(
+            String descricao,
+            String categoria,
+            TipoTransacao tipo,
+            BigDecimal valor,
+            LocalDate dataVencimento,
+            StatusTransacao status,
+            LocalDate dataLiquidacao,
+            Recorrencia recorrencia) {
 
-    {
+        setDescricao(descricao);
+        setCategoria(categoria);
+        this.tipo = tipo;
+        setValor(valor);
+        this.dataVencimento = dataVencimento;
+        this.status = status;
+        this.dataLiquidacao = dataLiquidacao;
+        this.recorrencia = recorrencia;
+    }
+
+    public long getId() {
         return id;
     }
-public void setId(Long id){
+
+    public void setId(Long id) {
         this.id = id;
-}
+    }
 
     public String getDescricao() {
         return descricao;
@@ -66,7 +92,6 @@ public void setId(Long id){
         this.descricao = descricao;
     }
 
-
     public String getCategoria() {
         return categoria;
     }
@@ -78,16 +103,13 @@ public void setId(Long id){
         this.categoria = categoria;
     }
 
-
-
     public TipoTransacao getTipo() {
         return tipo;
     }
 
     public void setTipo(TipoTransacao tipo) {
-      this.tipo = tipo;
+        this.tipo = tipo;
     }
-
 
     public BigDecimal getValor() {
         return valor;
@@ -100,7 +122,6 @@ public void setId(Long id){
         this.valor = valor;
     }
 
-
     public LocalDate getDataVencimento() {
         return dataVencimento;
     }
@@ -108,8 +129,6 @@ public void setId(Long id){
     public void setDataVencimento(LocalDate dataVencimento) {
         this.dataVencimento = dataVencimento;
     }
-
-
 
     public StatusTransacao getStatus() {
         return status;
@@ -127,4 +146,11 @@ public void setId(Long id){
         this.dataLiquidacao = dataLiquidacao;
     }
 
+    public Recorrencia getRecorrencia() {
+        return recorrencia;
+    }
+
+    public void setRecorrencia(Recorrencia recorrencia) {
+        this.recorrencia = recorrencia;
+    }
 }

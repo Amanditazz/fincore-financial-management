@@ -21,4 +21,9 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
             StatusTransacao status,
             LocalDate dataReferencia
     );
+
+    boolean existsByRecorrencia_IdAndDataVencimento(
+            Long recorrenciaId,
+            LocalDate dataVencimento
+    );
 }

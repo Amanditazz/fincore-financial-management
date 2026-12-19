@@ -1,5 +1,5 @@
+
 package com.fincore.fincore.exception;
-import com.fincore.fincore.exception.TransacaoInvalidaException;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +16,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(exception.getMessage());
     }
+
+    @ExceptionHandler(RecorrenciaNaoEncontradaException.class)
+    public ResponseEntity<String> tratarRecorrenciaNaoEncontrada(
+            RecorrenciaNaoEncontradaException exception) {
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(exception.getMessage());
+    }
+
     @ExceptionHandler(TransacaoInvalidaException.class)
     public ResponseEntity<String> tratarTransacaoInvalida(
             TransacaoInvalidaException exception) {
