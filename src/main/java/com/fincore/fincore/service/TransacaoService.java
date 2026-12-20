@@ -8,7 +8,8 @@ import com.fincore.fincore.model.StatusTransacao;
 import com.fincore.fincore.model.TipoTransacao;
 import com.fincore.fincore.exception.TransacaoInvalidaException;
 import java.time.LocalDate;
-
+import com.fincore.fincore.dto.FluxoCaixa;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -92,6 +93,97 @@ public class TransacaoService {
         return transacaoRepository.findByStatusAndDataVencimentoBefore(
                 StatusTransacao.PENDENTE,
                 dataReferencia
+        );
+    }
+
+    public FluxoCaixa calcularFluxoCaixa(
+            LocalDate inicio,
+            LocalDate fim,
+            String categoria) {
+
+        if (inicio == null || fim == null) {
+            throw new TransacaoInvalidaException(
+                    "As datas inicial e final são obrigatórias."
+            );
+        }
+
+        if (fim.isBefore(inicio)) {
+            throw new TransacaoInvalidaException(
+                    "A data final não pode ser anterior à data inicial."
+            );
+        }
+
+        String categoriaFiltro = (categoria == null || categoria.isBlank())
+                ? null
+                : categoria.trim();
+
+        List<Transacao> receitasRealizadas =
+                transacaoRepository.buscarPorLiquidacaoNoPeriodo(
+                        categoriaFiltro,
+                        TipoTransacao.RECEITA,
+                        StatusTransacao.LIQUIDADO,
+                        inicio,
+                        fim
+                );
+
+        List<Transacao> despesasRealizadas =
+                transacaoRepository.buscarPorLiquidacaoNoPeriodo(
+                        categoriaFiltro,
+                        TipoTransacao.DESPESA,
+                        StatusTransacao.LIQUIDADO,
+                        inicio,
+                        fim
+                );
+
+        List<Transacao> receitasPendentes =
+                transacaoRepository.buscarPorVencimentoNoPeriodo(
+                        categoriaFiltro,
+                        TipoTransacao.RECEITA,
+                        StatusTransacao.PENDENTE,
+                        inicio,
+                        fim
+                );
+
+        List<Transacao> despesasPendentes =
+                transacaoRepository.buscarPorVencimentoNoPeriodo(
+                        categoriaFiltro,
+                        TipoTransacao.DESPESA,
+                        StatusTransacao.PENDENTE,
+                        inicio,
+                        fim
+                );
+
+        BigDecimal totalReceitasRealizadas = receitasRealizadas.stream()
+                .map(Transacao::getValor)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal totalDespesasRealizadas = despesasRealizadas.stream()
+                .map(Transacao::getValor)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal saldoRealizado = totalReceitasRealizadas.subtract(
+                totalDespesasRealizadas
+        );
+
+        BigDecimal totalReceitasPendentes = receitasPendentes.stream()
+                .map(Transacao::getValor)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal totalDespesasPendentes = despesasPendentes.stream()
+                .map(Transacao::getValor)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal saldoProjetado = saldoRealizado
+                .add(totalReceitasPendentes)
+                .subtract(totalDespesasPendentes);
+
+        return new FluxoCaixa(
+                totalReceitasRealizadas,
+                totalDespesasRealizadas,
+                saldoRealizado,
+                totalReceitasPendentes,
+                totalDespesasPendentes,
+                saldoProjetado
         );
     }
 }

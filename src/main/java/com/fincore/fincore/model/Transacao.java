@@ -1,4 +1,3 @@
-
 package com.fincore.fincore.model;
 
 import jakarta.persistence.*;
