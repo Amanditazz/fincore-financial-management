@@ -376,4 +376,36 @@ class TransacaoServiceTest {
                 resultado.getSaldoProjetado()
         );
     }
+    @Test
+    void naoDevePermitirLiquidarUmaTransacaoDuasVezes() {
+
+        Transacao transacao = new Transacao(
+                "Salário",
+                "Trabalho",
+                TipoTransacao.RECEITA,
+                new BigDecimal("3000.00"),
+                LocalDate.of(2026, 12, 20),
+                StatusTransacao.LIQUIDADO,
+                LocalDate.of(2026, 12, 20),
+                null
+        );
+
+        when(transacaoRepository.findById(1L))
+                .thenReturn(java.util.Optional.of(transacao));
+
+        TransacaoInvalidaException excecao = assertThrows(
+                TransacaoInvalidaException.class,
+                () -> transacaoService.liquidar(
+                        1L,
+                        LocalDate.of(2026, 12, 21)
+                )
+        );
+
+        assertEquals(
+                "Esta transação já foi liquidada.",
+                excecao.getMessage()
+        );
+
+        verify(transacaoRepository, never()).save(any(Transacao.class));
+    }
 }
