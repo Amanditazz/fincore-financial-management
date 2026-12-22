@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import com.fincore.fincore.model.StatusTransacao;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.fincore.fincore.model.TipoTransacao;
+import com.fincore.fincore.dto.FluxoCaixa;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.List;
@@ -98,5 +99,17 @@ public class TransacaoController {
         LocalDate dataLiquidacao = dados.get("dataLiquidacao");
 
         return transacaoService.liquidar(id, dataLiquidacao);
+    }
+    @GetMapping("/fluxo-caixa")
+    public FluxoCaixa consultarFluxoCaixa(
+            @RequestParam LocalDate inicio,
+            @RequestParam LocalDate fim,
+            @RequestParam(required = false) String categoria) {
+
+        return transacaoService.calcularFluxoCaixa(
+                inicio,
+                fim,
+                categoria
+        );
     }
 }
