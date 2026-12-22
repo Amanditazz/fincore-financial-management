@@ -6,6 +6,7 @@ import com.fincore.fincore.model.TipoTransacao;
 import com.fincore.fincore.model.Transacao;
 import com.fincore.fincore.repository.RecorrenciaRepository;
 import com.fincore.fincore.repository.TransacaoRepository;
+import com.fincore.fincore.exception.RecorrenciaNaoEncontradaException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -312,6 +313,91 @@ public class RecorrenciaServiceTest {
                 1L,
                 LocalDate.of(2027, 3, 1),
                 LocalDate.of(2027, 4, 30)
+        );
+
+        assertEquals(0, resultado.size());
+
+        verify(transacaoRepository, times(0))
+                .save(any(Transacao.class));
+    }
+    @Test
+    void deveAjustarVencimentoEmMesesMaisCurtos() {
+        Recorrencia recorrencia = new Recorrencia(
+                "Mensalidade",
+                "Saude",
+                TipoTransacao.DESPESA,
+                new BigDecimal("99.90"),
+                31,
+                LocalDate.of(2027, 1, 1),
+                null
+        );
+
+        ReflectionTestUtils.setField(recorrencia, "id", 1L);
+
+        when(recorrenciaRepository.findById(1L))
+                .thenReturn(Optional.of(recorrencia));
+
+        when(transacaoRepository.save(any(Transacao.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        List<Transacao> resultado = recorrenciaService.gerarTransacoes(
+                1L,
+                LocalDate.of(2027, 1, 1),
+                LocalDate.of(2027, 3, 31)
+        );
+
+        assertEquals(3, resultado.size());
+
+        assertEquals(LocalDate.of(2027, 1, 31),
+                resultado.get(0).getDataVencimento());
+
+        assertEquals(LocalDate.of(2027, 2, 28),
+                resultado.get(1).getDataVencimento());
+
+        assertEquals(LocalDate.of(2027, 3, 31),
+                resultado.get(2).getDataVencimento());
+
+        verify(transacaoRepository, times(3))
+                .save(any(Transacao.class));
+    }
+    @Test
+    void naoDeveGerarTransacoesParaRecorrenciaInexistente() {
+        when(recorrenciaRepository.findById(99L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                RecorrenciaNaoEncontradaException.class,
+                () -> recorrenciaService.gerarTransacoes(
+                        99L,
+                        LocalDate.of(2027, 1, 1),
+                        LocalDate.of(2027, 3, 31)
+                )
+        );
+
+        verify(transacaoRepository, times(0))
+                .save(any(Transacao.class));
+    }
+    @Test
+    void naoDeveGerarTransacoesQuandoNaoHouverVencimentoNoPeriodo() {
+        Recorrencia recorrencia = new Recorrencia(
+                "Mensalidade",
+                "Saude",
+                TipoTransacao.DESPESA,
+                new BigDecimal("99.90"),
+                10,
+                LocalDate.of(2027, 1, 1),
+                null
+        );
+
+        ReflectionTestUtils.setField(recorrencia, "id", 1L);
+
+        when(recorrenciaRepository.findById(1L))
+                .thenReturn(Optional.of(recorrencia));
+
+        List<Transacao> resultado = recorrenciaService.gerarTransacoes(
+                1L,
+                LocalDate.of(2027, 1, 11),
+                LocalDate.of(2027, 1, 31)
         );
 
         assertEquals(0, resultado.size());
