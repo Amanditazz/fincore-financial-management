@@ -1,6 +1,8 @@
 
+
 package com.fincore.fincore.service;
 
+import com.fincore.fincore.exception.RecorrenciaInvalidaException;
 import com.fincore.fincore.exception.RecorrenciaNaoEncontradaException;
 import com.fincore.fincore.model.Recorrencia;
 import com.fincore.fincore.model.StatusTransacao;
@@ -45,13 +47,13 @@ public class RecorrenciaService {
             LocalDate fimPeriodo) {
 
         if (inicioPeriodo == null || fimPeriodo == null) {
-            throw new IllegalArgumentException(
+            throw new RecorrenciaInvalidaException(
                     "As datas do período são obrigatórias."
             );
         }
 
         if (fimPeriodo.isBefore(inicioPeriodo)) {
-            throw new IllegalArgumentException(
+            throw new RecorrenciaInvalidaException(
                     "A data final não pode ser anterior à data inicial."
             );
         }
@@ -79,6 +81,7 @@ public class RecorrenciaService {
         YearMonth ultimoMes = YearMonth.from(fim);
 
         while (!mesAtual.isAfter(ultimoMes)) {
+
             int diaVencimento = Math.min(
                     recorrencia.getDiaVencimento(),
                     mesAtual.lengthOfMonth()
@@ -91,6 +94,7 @@ public class RecorrenciaService {
                             && !dataVencimento.isAfter(fim);
 
             if (dentroDoPeriodo) {
+
                 boolean jaExiste =
                         transacaoRepository.existsByRecorrencia_IdAndDataVencimento(
                                 recorrencia.getId(),
@@ -98,6 +102,7 @@ public class RecorrenciaService {
                         );
 
                 if (!jaExiste) {
+
                     Transacao transacao = new Transacao(
                             recorrencia.getDescricao(),
                             recorrencia.getCategoria(),
