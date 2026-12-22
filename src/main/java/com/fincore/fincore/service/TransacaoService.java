@@ -21,6 +21,17 @@ public class TransacaoService {
         this.transacaoRepository = transacaoRepository;
     }
 
+    private void validarConsistenciaLiquidacao(Transacao transacao) {
+
+        if (transacao.getStatus() == StatusTransacao.LIQUIDADO
+                && transacao.getDataLiquidacao() == null) {
+
+            throw new TransacaoInvalidaException(
+                    "Uma transação liquidada deve possuir data de liquidação."
+            );
+        }
+    }
+
     public List<Transacao> listarTodas() {
         return transacaoRepository.findAll();
     }
@@ -31,16 +42,23 @@ public class TransacaoService {
     }
 
     public Transacao cadastrar(Transacao transacao) {
+
+        validarConsistenciaLiquidacao(transacao);
+
         return transacaoRepository.save(transacao);
     }
 
     public Transacao atualizar(Long id, Transacao transacao) {
+
         Transacao transacaoExistente = buscarPorId(id);
+
+        validarConsistenciaLiquidacao(transacao);
 
         transacao.setId(transacaoExistente.getId());
 
         return transacaoRepository.save(transacao);
     }
+
     public void deletar(Long id) {
         Transacao transacao = buscarPorId(id);
         transacaoRepository.delete(transacao);

@@ -408,4 +408,73 @@ class TransacaoServiceTest {
 
         verify(transacaoRepository, never()).save(any(Transacao.class));
     }
+
+    @Test
+    void naoDeveCadastrarTransacaoLiquidadaSemDataDeLiquidacao() {
+
+        Transacao transacao = new Transacao(
+                "Salário",
+                "Trabalho",
+                TipoTransacao.RECEITA,
+                new BigDecimal("3000.00"),
+                LocalDate.of(2026, 12, 20),
+                StatusTransacao.LIQUIDADO,
+                null,
+                null
+        );
+
+        TransacaoInvalidaException excecao = assertThrows(
+                TransacaoInvalidaException.class,
+                () -> transacaoService.cadastrar(transacao)
+        );
+
+        assertEquals(
+                "Uma transação liquidada deve possuir data de liquidação.",
+                excecao.getMessage()
+        );
+
+        verify(transacaoRepository, never()).save(any(Transacao.class));
+    }
+
+    @Test
+    void naoDeveAtualizarTransacaoLiquidadaSemDataDeLiquidacao() {
+
+        Transacao transacaoExistente = new Transacao(
+                "Salário antigo",
+                "Trabalho",
+                TipoTransacao.RECEITA,
+                new BigDecimal("2500.00"),
+                LocalDate.of(2026, 12, 10),
+                StatusTransacao.PENDENTE,
+                null,
+                null
+        );
+
+        Transacao transacaoAtualizada = new Transacao(
+                "Salário atualizado",
+                "Trabalho",
+                TipoTransacao.RECEITA,
+                new BigDecimal("3000.00"),
+                LocalDate.of(2026, 12, 20),
+                StatusTransacao.LIQUIDADO,
+                null,
+                null
+        );
+
+        when(transacaoRepository.findById(1L))
+                .thenReturn(java.util.Optional.of(transacaoExistente));
+
+        TransacaoInvalidaException excecao = assertThrows(
+                TransacaoInvalidaException.class,
+                () -> transacaoService.atualizar(1L, transacaoAtualizada)
+        );
+
+        assertEquals(
+                "Uma transação liquidada deve possuir data de liquidação.",
+                excecao.getMessage()
+        );
+
+        verify(transacaoRepository, never()).save(any(Transacao.class));
+    }
+
 }
